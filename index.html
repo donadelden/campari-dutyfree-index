@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campari Duty Free Index</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap">
+<style>
+:root{--red:#c8102e;--ink:#2a0a10;--paper:#fff;--peel:#f28c28}
+html,body{margin:0}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--ink)}
+header{background:var(--red);color:var(--paper);padding:14px 20px;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
+h1{margin:0;font-size:1.6rem}
+header p{margin:0}
+#map{height:60vh;min-height:360px}
+#map:fullscreen{width:100vw;height:100vh}
+#project-info{max-width:760px;margin:0 auto;padding:48px 20px 40px;line-height:1.6}
+#project-info h2{margin:0 0 12px;font-size:1.8rem}
+#project-info p{margin:0 0 16px}
+#price-ranking{max-width:1000px;margin:0 auto;padding:0 20px 72px;line-height:1.5}
+#price-ranking h2{margin:0 0 12px;font-size:1.8rem}
+.price-table-wrap{overflow-x:auto}
+#price-ranking table{width:100%;border-collapse:collapse;text-align:left}
+#price-ranking th,#price-ranking td{padding:10px 12px;border-bottom:1px solid #e5dfe0}
+#price-ranking th{background:#f8f3f4}
+#price-ranking td small{display:block;color:#65545a;font-size:.8rem}
+.map-fullscreen-button{height:32px;border:0;padding:0 10px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;white-space:nowrap}
+.map-fullscreen-button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.leaflet-tooltip{font:inherit;border:0;border-top:4px solid var(--peel);padding:10px 14px;min-width:170px}
+.tip b{display:block;font-size:1.5rem;color:var(--red)}
+.tip small{display:block}
+.tag{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:9px;background:var(--ink);color:var(--paper)}
+</style>
+</head>
+<body>
+<header><h1>Campari Duty Free Index</h1><p>Hover or tap an airport for its latest bottle price. Updated 2026-12-24.</p></header>
+<main id="map" aria-label="Map of airport Campari prices"></main>
+<section id="project-info" aria-labelledby="project-title">
+  <h2 id="project-title">Campari Duty Free Index</h2>
+  <p>Hover or tap an airport for its latest bottle price.</p>
+  <p>This project started as a joke one day I (Denis) was bored at an airport after a conference, wondering if the prices of duty free was actually good deals or if they were just the inflated prices.
+    So I decided to start collecting data on the most common duty free item I could think of: Campari. 
+    I started with the airports I was flying to and from, and then friends started to collaborate in my Instagram stories.
+    The project is now open source and anyone can contribute data also by submitting a pull request.
+  </p>
+</section>
+<section id="price-ranking" aria-labelledby="ranking-title">
+  <h2 id="ranking-title">Airport prices, ranked</h2>
+  <p>Prices are ordered from lowest to highest in EUR. Non-EUR prices use the exchange rate saved when the price was added; the rate date is shown.</p>
+  <div class="price-table-wrap">
+    <table>
+      <caption>Campari bottle prices from lowest to highest</caption>
+      <thead>
+        <tr><th scope="col">Rank</th><th scope="col">Airport</th><th scope="col">Size</th><th scope="col">Reported price</th><th scope="col">Price in EUR</th><th scope="col">Price date</th><th scope="col">Contributor</th><th scope="col">Condition / offer</th></tr>
+      </thead>
+      <tbody id="price-ranking-rows"></tbody>
+    </table>
+  </div>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const airports = [{"code": "ADB", "city": "Izmir", "lat": 38.2924, "lon": 27.157, "prices": [{"airport": "ADB", "price": 18.9, "currency": "EUR", "size_ml": 1000, "date": "2025-11-16", "contributor": "il_dalla95", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 18.9}]}, {"code": "AGP", "city": "Malaga", "lat": 36.6749, "lon": -4.49911, "prices": [{"airport": "AGP", "price": 15.8, "currency": "EUR", "size_ml": 1000, "date": "2026-07-20", "contributor": "enricomazzo, bisielia", "promotion": "20% off (regular price EUR 19.80)", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 15.8}]}, {"code": "AHO", "city": "Alghero", "lat": 40.6321, "lon": 8.29077, "prices": [{"airport": "AHO", "price": 999.0, "currency": "EUR", "size_ml": 1000, "date": "2026-08-27", "contributor": "pad.rsc", "condition": "No Campari was available.", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 999.0}]}, {"code": "AMS", "city": "Amsterdam", "lat": 52.3086, "lon": 4.76389, "prices": [{"airport": "AMS", "price": 21.49, "currency": "EUR", "size_ml": 1000, "date": "2026-03-14", "contributor": "federico_turrin", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 21.49}]}, {"code": "ARN", "city": "Stockholm", "lat": 59.6519, "lon": 17.9186, "prices": [{"airport": "ARN", "price": 319.0, "currency": "SEK", "size_ml": 1000, "date": "2026-07-01", "contributor": "elvanayd.n", "eur_rate": 0.088984, "eur_rate_date": "2026-12-24", "eur_price": 28.385896}]}, {"code": "BCN", "city": "Barcelona", "lat": 41.2971, "lon": 2.07846, "prices": [{"airport": "BCN", "price": 16.65, "currency": "EUR", "size_ml": 1000, "date": "2026-12-16", "contributor": "m_sbaro", "promotion": "20% off (regular price EUR 20.80)", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 16.65}]}, {"code": "BER", "city": "Berlin", "lat": 52.36217, "lon": 13.50067, "prices": [{"airport": "BER", "price": 18.49, "currency": "EUR", "size_ml": 1000, "date": "2026-03-16", "contributor": "federico_turrin", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 18.49}]}, {"code": "BGO", "city": "Bergen", "lat": 60.2934, "lon": 5.21814, "prices": [{"airport": "BGO", "price": 355.0, "currency": "NOK", "size_ml": 1000, "date": "2026-01-22", "contributor": "elvan", "eur_rate": 0.093773, "eur_rate_date": "2026-12-24", "eur_price": 33.289415}]}, {"code": "BLQ", "city": "Bologna", "lat": 44.5354, "lon": 11.2887, "prices": [{"airport": "BLQ", "price": 15.9, "currency": "EUR", "size_ml": 1000, "date": "2025-11-06", "contributor": "alex.di.lucca", "promotion": "Special offer (regular price EUR 19.90)", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 15.9}]}, {"code": "BLR", "city": "Bangalore", "lat": 13.1979, "lon": 77.7063, "prices": [{"airport": "BLR", "price": 1520.0, "currency": "INR", "size_ml": 1000, "date": "2026-08-05", "contributor": "agastya_vinchi", "promotion": "Buy 2 for INR 3,040 (INR 1,520 each)", "eur_rate": 0.010065, "eur_rate_date": "2026-12-24", "eur_price": 15.298799999999998}]}, {"code": "BRI", "city": "Bari", "lat": 41.1389, "lon": 16.7606, "prices": [{"airport": "BRI", "price": 19.99, "currency": "EUR", "size_ml": 1000, "date": "2026-04-07", "contributor": "bisielia", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 19.99}]}, {"code": "BRS", "city": "Bristol", "lat": 51.3827, "lon": -2.71909, "prices": [{"airport": "BRS", "price": 17.79, "currency": "GBP", "size_ml": 1000, "date": "2026-07-20", "contributor": "tabacobama", "eur_rate": 1.1945, "eur_rate_date": "2026-12-24", "eur_price": 21.250154999999996}]}, {"code": "BRU", "city": "Brussels", "lat": 50.5405, "lon": 4.2904, "prices": [{"airport": "BRU", "price": 22.0, "currency": "EUR", "size_ml": 1000, "date": "2025-11-11", "contributor": "n.silvoni", "condition": "Outside EU destinations", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 22.0}]}, {"code": "BUD", "city": "Budapest", "lat": 47.4369, "lon": 19.2556, "prices": [{"airport": "BUD", "price": 15.99, "currency": "EUR", "size_ml": 1000, "date": "2026-08-23", "contributor": "pad.rsc", "promotion": "Special offer (regular price EUR 19.99)", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 15.99}]}, {"code": "CAG", "city": "Cagliari", "lat": 39.2515, "lon": 9.05428, "prices": [{"airport": "CAG", "price": 20.9, "currency": "EUR", "size_ml": 1000, "date": "2026-02-13", "contributor": "", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 20.9}]}, {"code": "CMB", "city": "Colombo", "lat": 7.18076, "lon": 79.8841, "prices": [{"airport": "CMB", "price": 36.0, "currency": "USD", "size_ml": 1000, "date": "2026-09-28", "contributor": "federico_turrin", "eur_rate": 0.93502, "eur_rate_date": "2026-12-24", "eur_price": 33.66072}]}, {"code": "CPH", "city": "Copenhagen", "lat": 55.6179, "lon": 12.656, "prices": [{"airport": "CPH", "price": 119.0, "currency": "DKK", "size_ml": 1000, "date": "2026-04-15", "contributor": "denis.donadel", "promotion": "20% off (regular price DKK 149)", "eur_rate": 0.13378, "eur_rate_date": "2026-12-24", "eur_price": 15.919820000000001}]}, {"code": "CRL", "city": "Brussels", "lat": 50.2736, "lon": 4.271, "prices": [{"airport": "CRL", "price": 22.0, "currency": "EUR", "size_ml": 1000, "date": "2026-01-15", "contributor": "bisielia", "condition": "Outside EU destinations", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 22.0}]}, {"code": "CTA", "city": "Catania", "lat": 37.4668, "lon": 15.0664, "prices": [{"airport": "CTA", "price": 20.9, "currency": "EUR", "size_ml": 1000, "date": "2026-04-27", "contributor": "bea_lindiner", "condition": "Outside Italy", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 20.9}]}, {"code": "DOH", "city": "Doha", "lat": 25.26059, "lon": 51.61377, "prices": [{"airport": "DOH", "price": 68.0, "currency": "QAR", "size_ml": 1000, "date": "2026-09-28", "contributor": "federico_turrin", "eur_rate": 0.257279, "eur_rate_date": "2026-12-24", "eur_price": 17.494971999999997}]}, {"code": "EDI", "city": "Edinburgh", "lat": 55.95, "lon": -3.3725, "prices": [{"airport": "EDI", "price": 13.99, "currency": "GBP", "size_ml": 1000, "date": "2026-04-26", "contributor": "", "eur_rate": 1.1945, "eur_rate_date": "2026-12-24", "eur_price": 16.711054999999998}]}, {"code": "FCO", "city": "Rome", "lat": 41.8045, "lon": 12.2508, "prices": [{"airport": "FCO", "price": 15.99, "currency": "EUR", "size_ml": 1000, "date": "2026-05-17", "contributor": "achab94", "promotion": "Special offer (regular price EUR 19.99)", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 15.99}]}, {"code": "FRA", "city": "Frankfurt am Main", "lat": 50.0264, "lon": 8.54313, "prices": [{"airport": "FRA", "price": 14.99, "currency": "EUR", "size_ml": 1000, "date": "2026-04-22", "contributor": "federico_turrin", "promotion": "Special offer (regular price EUR 18.99)", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 14.99}]}, {"code": "GVA", "city": "Geneva", "lat": 46.2381, "lon": 6.10895, "prices": [{"airport": "GVA", "price": 18.7, "currency": "CHF", "size_ml": 1000, "date": "2026-08-04", "contributor": "federico_turrin", "eur_rate": 1.0812, "eur_rate_date": "2026-12-24", "eur_price": 20.218439999999998}]}, {"code": "GYE", "city": "Guayaquil", "lat": -2.15742, "lon": -79.8836, "prices": [{"airport": "GYE", "price": 21.0, "currency": "USD", "size_ml": 1000, "date": "2026-03-09", "contributor": "ciuliarensi", "promotion": "2 for USD 42 (USD 21 each)", "eur_rate": 0.93502, "eur_rate_date": "2026-12-24", "eur_price": 19.63542}]}, {"code": "IBZ", "city": "Ibiza", "lat": 38.8729, "lon": 1.37312, "prices": [{"airport": "IBZ", "price": 22.5, "currency": "EUR", "size_ml": 1000, "date": "2026-01-27", "contributor": "frango_assado", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 22.5}]}, {"code": "INN", "city": "Innsbruck", "lat": 47.2602, "lon": 11.344, "prices": [{"airport": "INN", "price": 19.4, "currency": "EUR", "size_ml": 1000, "date": "2026-09-20", "contributor": "il_dalla95", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 19.4}]}, {"code": "KRK", "city": "Krak\u00f3w", "lat": 50.0777, "lon": 19.7848, "prices": [{"airport": "KRK", "price": 95.0, "currency": "PLN", "size_ml": 1000, "date": "2026-06-21", "contributor": "federico.da", "promotion": "Special offer (regular price PLN 116)", "eur_rate": 0.22602, "eur_rate_date": "2026-12-24", "eur_price": 21.4719}]}, {"code": "KTW", "city": "Katowice", "lat": 50.4743, "lon": 19.08, "prices": [{"airport": "KTW", "price": 155.0, "currency": "PLN", "size_ml": 1000, "date": "2026-12-08", "contributor": "federico_turrin", "promotion": "Special offer (regular price PLN 195)", "eur_rate": 0.22602, "eur_rate_date": "2026-12-24", "eur_price": 35.0331}]}, {"code": "LHR", "city": "London", "lat": 51.4706, "lon": -0.46194, "prices": [{"airport": "LHR", "price": 13.75, "currency": "GBP", "size_ml": 1000, "date": "2025-11-13", "contributor": "alex.di.lucca", "eur_rate": 1.1945, "eur_rate_date": "2026-12-24", "eur_price": 16.424374999999998}]}, {"code": "LIN", "city": "Milan", "lat": 45.4451, "lon": 9.27674, "prices": [{"airport": "LIN", "price": 16.72, "currency": "EUR", "size_ml": 1000, "date": "2026-12-13", "contributor": "giorgiodoglioli", "promotion": "20% off", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 16.72}]}, {"code": "LIS", "city": "Lisbon", "lat": 38.7813, "lon": -9.13592, "prices": [{"airport": "LIS", "price": 20.6, "currency": "EUR", "size_ml": 1000, "date": "2026-10-21", "contributor": "sebastiano_dare", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 20.6}]}, {"code": "LTN", "city": "London", "lat": 51.8747, "lon": -0.36833, "prices": [{"airport": "LTN", "price": 22.49, "currency": "GBP", "size_ml": 1000, "date": "2026-03-09", "contributor": "aribtn", "condition": "Outside UK destinations", "eur_rate": 1.1945, "eur_rate_date": "2026-12-24", "eur_price": 26.864304999999995}]}, {"code": "LUX", "city": "Luxembourg", "lat": 49.623333, "lon": 6.204444, "prices": [{"airport": "LUX", "price": 19.1, "currency": "EUR", "size_ml": 1000, "date": "2026-10-27", "contributor": "sofiashpirt", "promotion": "20% off", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 19.1}]}, {"code": "MAD", "city": "Madrid", "lat": 40.4936, "lon": -3.56676, "prices": [{"airport": "MAD", "price": 16.65, "currency": "EUR", "size_ml": 1000, "date": "2026-11-20", "contributor": "m_sbaro", "promotion": "20% off (regular price EUR 20.80)", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 16.65}]}, {"code": "MEL", "city": "Melbourne", "lat": -37.6733, "lon": 144.843, "prices": [{"airport": "MEL", "price": 39.5, "currency": "AUD", "size_ml": 1000, "date": "2025-09-30", "contributor": "denis.donadel", "promotion": "2 for AUD 79", "eur_rate": 0.60931, "eur_rate_date": "2026-12-24", "eur_price": 24.067745000000002}]}, {"code": "MXP", "city": "Milan", "lat": 45.63, "lon": 8.723056, "prices": [{"airport": "MXP", "price": 16.72, "currency": "EUR", "size_ml": 1000, "date": "2026-10-19", "contributor": "bisielia", "promotion": "20% off", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 16.72}]}, {"code": "NAP", "city": "Napoli", "lat": 40.886, "lon": 14.2908, "prices": [{"airport": "NAP", "price": 19.99, "currency": "EUR", "size_ml": 1000, "date": "2026-10-19", "contributor": "melodramatty", "condition": "Outside Italy", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 19.99}]}, {"code": "OTP", "city": "Bucharest", "lat": 44.5722, "lon": 26.1022, "prices": [{"airport": "OTP", "price": 26.5, "currency": "EUR", "size_ml": 1000, "date": "2025-11-09", "contributor": "elvanayd.n", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 26.5}]}, {"code": "RAK", "city": "Marrakech", "lat": 31.6069, "lon": -8.0363, "prices": [{"airport": "RAK", "price": 27.5, "currency": "EUR", "size_ml": 1000, "date": "2026-05-16", "contributor": "marta_bersan", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 27.5}]}, {"code": "RMO", "city": "Chi\u0219in\u0103u", "lat": 46.9277, "lon": 28.931, "prices": [{"airport": "RMO", "price": 26.0, "currency": "EUR", "size_ml": 1000, "date": "2026-03-11", "contributor": "ros.bif", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 26.0}]}, {"code": "SAW", "city": "Istanbul", "lat": 40.8986, "lon": 29.3092, "prices": [{"airport": "SAW", "price": 19.0, "currency": "EUR", "size_ml": 1000, "date": "2025-10-26", "contributor": "denis.donadel", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 19.0}]}, {"code": "SOF", "city": "Sofia", "lat": 42.69669, "lon": 23.41144, "prices": [{"airport": "SOF", "price": 18.8, "currency": "EUR", "size_ml": 1000, "date": "2026-07-19", "contributor": "albertobotte", "promotion": "20% off (regular price EUR 23.50)", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 18.8}]}, {"code": "STN", "city": "London", "lat": 51.885, "lon": 0.235, "prices": [{"airport": "STN", "price": 13.12, "currency": "GBP", "size_ml": 1000, "date": "2026-12-04", "contributor": "achab94", "promotion": "Club Av ... member price (non-member price GBP 13.99)", "eur_rate": 1.1945, "eur_rate_date": "2026-12-24", "eur_price": 15.671839999999998}]}, {"code": "SUF", "city": "Lamezia Terme", "lat": 38.9054, "lon": 16.2423, "prices": [{"airport": "SUF", "price": 15.99, "currency": "EUR", "size_ml": 1000, "date": "2026-06-07", "contributor": "n.silvoni", "promotion": "Special offer (regular price EUR 19.99)", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 15.99}]}, {"code": "SXB", "city": "Strasbourg", "lat": 48.5383, "lon": 7.62823, "prices": [{"airport": "SXB", "price": 999.0, "currency": "EUR", "size_ml": 1000, "date": "2026-08-28", "contributor": "bisielia", "condition": "No Campari was available.", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 999.0}]}, {"code": "TIA", "city": "Tirana", "lat": 41.4147, "lon": 19.7206, "prices": [{"airport": "TIA", "price": 13.9, "currency": "EUR", "size_ml": 1000, "date": "2026-12-22", "contributor": "", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 13.9}]}, {"code": "TLS", "city": "Toulouse/Blagnac", "lat": 43.6291, "lon": 1.36382, "prices": [{"airport": "TLS", "price": 26.1, "currency": "EUR", "size_ml": 1000, "date": "2025-09-27", "contributor": "", "condition": "Non-EU destinations", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 26.1}]}, {"code": "TRF", "city": "Torp", "lat": 59.1867, "lon": 10.2586, "prices": [{"airport": "TRF", "price": 349.9, "currency": "NOK", "size_ml": 1000, "date": "2026-06-15", "contributor": "gretadot", "eur_rate": 0.093773, "eur_rate_date": "2026-12-24", "eur_price": 32.81117269999999}]}, {"code": "TRN", "city": "Torino", "lat": 45.2008, "lon": 7.64963, "prices": [{"airport": "TRN", "price": 19.99, "currency": "EUR", "size_ml": 1000, "date": "2026-10-11", "contributor": "gretadot", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 19.99}]}, {"code": "TRS", "city": "Trieste", "lat": 45.8275, "lon": 13.4722, "prices": [{"airport": "TRS", "price": 20.9, "currency": "EUR", "size_ml": 1000, "date": "2026-04-07", "contributor": "", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 20.9}]}, {"code": "TSF", "city": "Treviso", "lat": 45.6484, "lon": 12.1944, "prices": [{"airport": "TSF", "price": 20.9, "currency": "EUR", "size_ml": 1000, "date": "2026-12-24", "contributor": "bisielia", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 20.9}]}, {"code": "UIO", "city": "Quito", "lat": -0.12917, "lon": -78.3575, "prices": [{"airport": "UIO", "price": 27.0, "currency": "USD", "size_ml": 1000, "date": "2026-03-08", "contributor": "ciuliarensi", "eur_rate": 0.93502, "eur_rate_date": "2026-12-24", "eur_price": 25.24554}]}, {"code": "VCE", "city": "Venezia", "lat": 45.5053, "lon": 12.3519, "prices": [{"airport": "VCE", "price": 18.4, "currency": "EUR", "size_ml": 1000, "date": "2025-10-17", "contributor": "denis.donadel", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 18.4}]}, {"code": "VIE", "city": "Vienna", "lat": 48.1103, "lon": 16.5697, "prices": [{"airport": "VIE", "price": 14.9, "currency": "EUR", "size_ml": 1000, "date": "2025-11-11", "contributor": "n.silvoni", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 14.9}]}, {"code": "VLC", "city": "Valencia", "lat": 39.4893, "lon": -0.48162, "prices": [{"airport": "VLC", "price": 23.1, "currency": "EUR", "size_ml": 1000, "date": "2026-05-05", "contributor": "tabacobama", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 23.1}]}, {"code": "VRN", "city": "Verona", "lat": 45.3957, "lon": 10.8885, "prices": [{"airport": "VRN", "price": 19.99, "currency": "EUR", "size_ml": 1000, "date": "2026-10-10", "contributor": "", "eur_rate": 1.0, "eur_rate_date": null, "eur_price": 19.99}]}];
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const map = L.map('map', {worldCopyJump: true});
+const fullscreenControl = L.control({position: 'topright'});
+fullscreenControl.onAdd = function() {
+  const container = L.DomUtil.create('div', 'leaflet-bar');
+  const button = L.DomUtil.create('button', 'map-fullscreen-button', container);
+  button.type = 'button';
+  button.textContent = 'Fullscreen';
+  button.setAttribute('aria-label', 'View map fullscreen');
+  button.title = 'View map fullscreen';
+  L.DomEvent.disableClickPropagation(container);
+  L.DomEvent.disableScrollPropagation(container);
+
+  const updateButton = () => {
+    const isFullscreen = document.fullscreenElement === map.getContainer();
+    button.textContent = isFullscreen ? 'Exit fullscreen' : 'Fullscreen';
+    button.setAttribute('aria-label', isFullscreen ? 'Exit map fullscreen' : 'View map fullscreen');
+    button.title = isFullscreen ? 'Exit fullscreen' : 'View map fullscreen';
+  };
+  document.addEventListener('fullscreenchange', () => {
+    updateButton();
+    map.invalidateSize();
+  });
+  L.DomEvent.on(button, 'click', async () => {
+    try {
+      if (document.fullscreenElement === map.getContainer()) await document.exitFullscreen();
+      else await map.getContainer().requestFullscreen();
+    } catch (error) {
+      console.error('Unable to toggle map fullscreen:', error);
+      button.textContent = 'Fullscreen unavailable';
+      button.setAttribute('aria-label', 'Fullscreen unavailable');
+    }
+  });
+  return container;
+};
+fullscreenControl.addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 18, attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+for (const a of airports) {
+  const rows = a.prices.map(p => `<b>${esc(p.currency)} ${p.price.toFixed(2)}</b>
+    <small>${p.size_ml} ml, updated ${esc(p.date)}</small>
+    ${p.condition ? `<span class="tag">${esc(p.condition)}</span>` : ''}
+    ${p.promotion ? `<span class="tag">Promotion: ${esc(p.promotion)}</span>` : ''}
+    ${p.contributor ? `<span class="tag">@${esc(p.contributor)}</span>` : ''}`).join('');
+  const html = `<div class="tip"><strong>${esc(a.code)}, ${esc(a.city)}</strong>${rows}</div>`;
+  L.circleMarker([a.lat, a.lon], {radius: 9, color: '#fff', weight: 2, fillColor: '#c8102e', fillOpacity: 1})
+    .bindTooltip(html, {direction: 'top'}).addTo(map);
+}
+if (airports.length) map.fitBounds(airports.map(a => [a.lat, a.lon]), {padding: [50, 50], maxZoom: 6});
+else map.setView([30, 0], 2);
+
+const rankedPrices = airports.flatMap(a => a.prices.map(p => ({...p, code: a.code, city: a.city})));
+rankedPrices.sort((a, b) => a.eur_price - b.eur_price || a.code.localeCompare(b.code));
+const rankingRows = document.getElementById('price-ranking-rows');
+rankingRows.innerHTML = rankedPrices.length
+  ? rankedPrices.map((p, index) => `<tr>
+      <td>${index + 1}</td>
+      <td><strong>${esc(p.code)}</strong>, ${esc(p.city)}</td>
+      <td>${p.size_ml.toLocaleString()} ml</td>
+      <td>${esc(p.currency)} ${p.price.toFixed(2)}</td>
+      <td>EUR ${p.eur_price.toFixed(2)}${p.eur_rate_date ? `<small>Rate date: ${esc(p.eur_rate_date)}</small>` : ''}</td>
+      <td>${esc(p.date)}</td>
+      <td>${p.contributor ? `@${esc(p.contributor)}` : ''}</td>
+      <td>${[p.condition, p.promotion ? `Promotion: ${p.promotion}` : ''].filter(Boolean).map(esc).join('; ')}</td>
+    </tr>`).join('')
+  : '<tr><td colspan="8">No prices available yet.</td></tr>';
+</script>
+</body>
+</html>

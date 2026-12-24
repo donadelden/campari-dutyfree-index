@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campari Duty Free Index</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap">
+<style>
+:root{--red:#c8102e;--ink:#2a0a10;--paper:#fff;--peel:#f28c28}
+html,body{margin:0}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--ink)}
+header{background:var(--red);color:var(--paper);padding:14px 20px;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
+h1{margin:0;font-size:1.6rem}
+header p{margin:0}
+#map{height:60vh;min-height:360px}
+#map:fullscreen{width:100vw;height:100vh}
+#project-info{max-width:760px;margin:0 auto;padding:48px 20px 40px;line-height:1.6}
+#project-info h2{margin:0 0 12px;font-size:1.8rem}
+#project-info p{margin:0 0 16px}
+#price-ranking{max-width:1000px;margin:0 auto;padding:0 20px 72px;line-height:1.5}
+#price-ranking h2{margin:0 0 12px;font-size:1.8rem}
+.price-table-wrap{overflow-x:auto}
+#price-ranking table{width:100%;border-collapse:collapse;text-align:left}
+#price-ranking th,#price-ranking td{padding:10px 12px;border-bottom:1px solid #e5dfe0}
+#price-ranking th{background:#f8f3f4}
+#price-ranking td small{display:block;color:#65545a;font-size:.8rem}
+.map-fullscreen-button{height:32px;border:0;padding:0 10px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;white-space:nowrap}
+.map-fullscreen-button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.leaflet-tooltip{font:inherit;border:0;border-top:4px solid var(--peel);padding:10px 14px;min-width:170px}
+.tip b{display:block;font-size:1.5rem;color:var(--red)}
+.tip small{display:block}
+.tag{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:9px;background:var(--ink);color:var(--paper)}
+</style>
+</head>
+<body>
+<header><h1>Campari Duty Free Index</h1><p>Hover or tap an airport for its latest bottle price. Updated __BUILT__.</p></header>
+<main id="map" aria-label="Map of airport Campari prices"></main>
+<section id="project-info" aria-labelledby="project-title">
+  <h2 id="project-title">Campari Duty Free Index</h2>
+  <p>Hover or tap an airport for its latest bottle price.</p>
+  <p>This project started as a joke one day I (Denis) was bored at an airport after a conference, wondering if the prices of duty free was actually good deals or if they were just the inflated prices.
+    So I decided to start collecting data on the most common duty free item I could think of: Campari. 
+    I started with the airports I was flying to and from, and then friends started to collaborate in my Instagram stories.
+    The project is now open source and anyone can contribute data also by submitting a pull request.
+  </p>
+</section>
+<section id="price-ranking" aria-labelledby="ranking-title">
+  <h2 id="ranking-title">Airport prices, ranked</h2>
+  <p>Prices are ordered from lowest to highest in EUR. Non-EUR prices use the exchange rate saved when the price was added; the rate date is shown.</p>
+  <div class="price-table-wrap">
+    <table>
+      <caption>Campari bottle prices from lowest to highest</caption>
+      <thead>
+        <tr><th scope="col">Rank</th><th scope="col">Airport</th><th scope="col">Size</th><th scope="col">Reported price</th><th scope="col">Price in EUR</th><th scope="col">Price date</th><th scope="col">Contributor</th><th scope="col">Condition / offer</th></tr>
+      </thead>
+      <tbody id="price-ranking-rows"></tbody>
+    </table>
+  </div>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const airports = __DATA__;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const map = L.map('map', {worldCopyJump: true});
+const fullscreenControl = L.control({position: 'topright'});
+fullscreenControl.onAdd = function() {
+  const container = L.DomUtil.create('div', 'leaflet-bar');
+  const button = L.DomUtil.create('button', 'map-fullscreen-button', container);
+  button.type = 'button';
+  button.textContent = 'Fullscreen';
+  button.setAttribute('aria-label', 'View map fullscreen');
+  button.title = 'View map fullscreen';
+  L.DomEvent.disableClickPropagation(container);
+  L.DomEvent.disableScrollPropagation(container);
+
+  const updateButton = () => {
+    const isFullscreen = document.fullscreenElement === map.getContainer();
+    button.textContent = isFullscreen ? 'Exit fullscreen' : 'Fullscreen';
+    button.setAttribute('aria-label', isFullscreen ? 'Exit map fullscreen' : 'View map fullscreen');
+    button.title = isFullscreen ? 'Exit fullscreen' : 'View map fullscreen';
+  };
+  document.addEventListener('fullscreenchange', () => {
+    updateButton();
+    map.invalidateSize();
+  });
+  L.DomEvent.on(button, 'click', async () => {
+    try {
+      if (document.fullscreenElement === map.getContainer()) await document.exitFullscreen();
+      else await map.getContainer().requestFullscreen();
+    } catch (error) {
+      console.error('Unable to toggle map fullscreen:', error);
+      button.textContent = 'Fullscreen unavailable';
+      button.setAttribute('aria-label', 'Fullscreen unavailable');
+    }
+  });
+  return container;
+};
+fullscreenControl.addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 18, attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+for (const a of airports) {
+  const rows = a.prices.map(p => `<b>${esc(p.currency)} ${p.price.toFixed(2)}</b>
+    <small>${p.size_ml} ml, updated ${esc(p.date)}</small>
+    ${p.condition ? `<span class="tag">${esc(p.condition)}</span>` : ''}
+    ${p.promotion ? `<span class="tag">Promotion: ${esc(p.promotion)}</span>` : ''}
+    ${p.contributor ? `<span class="tag">@${esc(p.contributor)}</span>` : ''}`).join('');
+  const html = `<div class="tip"><strong>${esc(a.code)}, ${esc(a.city)}</strong>${rows}</div>`;
+  L.circleMarker([a.lat, a.lon], {radius: 9, color: '#fff', weight: 2, fillColor: '#c8102e', fillOpacity: 1})
+    .bindTooltip(html, {direction: 'top'}).addTo(map);
+}
+if (airports.length) map.fitBounds(airports.map(a => [a.lat, a.lon]), {padding: [50, 50], maxZoom: 6});
+else map.setView([30, 0], 2);
+
+const rankedPrices = airports.flatMap(a => a.prices.map(p => ({...p, code: a.code, city: a.city})));
+rankedPrices.sort((a, b) => a.eur_price - b.eur_price || a.code.localeCompare(b.code));
+const rankingRows = document.getElementById('price-ranking-rows');
+rankingRows.innerHTML = rankedPrices.length
+  ? rankedPrices.map((p, index) => `<tr>
+      <td>${index + 1}</td>
+      <td><strong>${esc(p.code)}</strong>, ${esc(p.city)}</td>
+      <td>${p.size_ml.toLocaleString()} ml</td>
+      <td>${esc(p.currency)} ${p.price.toFixed(2)}</td>
+      <td>EUR ${p.eur_price.toFixed(2)}${p.eur_rate_date ? `<small>Rate date: ${esc(p.eur_rate_date)}</small>` : ''}</td>
+      <td>${esc(p.date)}</td>
+      <td>${p.contributor ? `@${esc(p.contributor)}` : ''}</td>
+      <td>${[p.condition, p.promotion ? `Promotion: ${p.promotion}` : ''].filter(Boolean).map(esc).join('; ')}</td>
+    </tr>`).join('')
+  : '<tr><td colspan="8">No prices available yet.</td></tr>';
+</script>
+</body>
+</html>
