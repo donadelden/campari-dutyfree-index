@@ -15,11 +15,20 @@ import os
 import re
 import threading
 from datetime import timezone
+from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
+from dotenv import load_dotenv
+
+
+def _load_environment() -> None:
+    load_dotenv(Path(__file__).with_name(".env"), override=False)
+
+
+_load_environment()
 
 LOGGER = logging.getLogger(__name__)
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"

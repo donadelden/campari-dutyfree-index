@@ -84,6 +84,14 @@ working directory. Set these variables in the same environment:
 - `OPENROUTER_MODEL`: the vision-capable OpenRouter model ID to use (choose/configure this separately).
 - Optional: `OPENROUTER_SITE_URL` and `OPENROUTER_APP_NAME` for OpenRouter request metadata.
 
+You can provide these values through the bot's environment or with a `.env`
+file in the same directory as `campari_updater.py`. To use a file, copy
+`.env.example` to `.env` in the Campari project directory and replace the
+example Telegram user ID and OpenRouter API key. The updater loads this
+project-local file when imported, regardless of the bot's working directory;
+variables already set in the process environment take precedence. The real
+`.env` file is Git-ignored. Keep it private and do not commit it.
+
 The existing bot keeps using its own Telegram token; do not create a second
 bot token or poller. The updater allowlist requires numeric Telegram **user
 IDs** (the people allowed to submit and confirm entries), not chat or group
