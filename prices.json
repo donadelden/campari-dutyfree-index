@@ -5,7 +5,7 @@
     "currency": "EUR",
     "size_ml": 1000,
     "date": "2025-09-27",
-    "contributor": "",
+    "contributor": "denis.donadel",
     "condition": "Non-EU destinations",
     "eur_rate": 1.0,
     "eur_rate_date": null
@@ -163,7 +163,7 @@
     "currency": "EUR",
     "size_ml": 1000,
     "date": "2026-12-22",
-    "contributor": "",
+    "contributor": "beatricesofiaurso",
     "eur_rate": 1.0,
     "eur_rate_date": null
   },
@@ -517,7 +517,7 @@
     "currency": "EUR",
     "size_ml": 1000,
     "date": "2026-10-10",
-    "contributor": "",
+    "contributor": "denis.donadel",
     "eur_rate": 1.0,
     "eur_rate_date": null
   },
