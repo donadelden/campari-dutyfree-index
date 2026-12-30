@@ -35,12 +35,12 @@ Please do not travel just to save on Campari based on this index. It is communit
 
 ## Telegram price updater
 
-`telegram_updater.py` provides handlers for an existing bot built with
+`campari_updater.py` provides handlers for an existing bot built with
 `python-telegram-bot` 20.x through 22.x. Keep the existing bot's `Application`
 and polling loop. Add this import to the bot's entry-point module:
 
 ```python
-from telegram_updater import register_handlers
+from campari_updater import register_handlers
 ```
 
 Register the handlers on the existing `Application` before its existing
@@ -58,7 +58,7 @@ these same updates, choose an unused group, for example
 `register_handlers(application, group=2)`.
 
 If the bot and this project are in different folders, make the directory
-containing `telegram_updater.py` importable by the bot process using
+containing `campari_updater.py` importable by the bot process using
 `PYTHONPATH`. For example, replace the placeholder paths below with the actual
 directories. Keep the existing bot's working directory unchanged if it uses
 relative paths for credentials, logs, or other files:
