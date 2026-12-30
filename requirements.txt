@@ -1,1 +1,2 @@
 airportsdata
+python-telegram-bot>=20,<23
