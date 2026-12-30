@@ -80,8 +80,8 @@
     "date": "2026-04-15",
     "contributor": "denis.donadel",
     "promotion": "20% off (regular price DKK 149)",
-    "eur_rate": 0.13378,
-    "eur_rate_date": "2026-12-24"
+    "eur_rate": 0.13376,
+    "eur_rate_date": "2026-12-29"
   },
   {
     "airport": "VIE",
@@ -298,7 +298,7 @@
     "date": "2026-07-01",
     "contributor": "elvanayd.n",
     "eur_rate": 0.088984,
-    "eur_rate_date": "2026-12-24"
+    "eur_rate_date": "2026-12-29"
   },
   {
     "airport": "FRA",
@@ -464,8 +464,8 @@
     "date": "2026-06-21",
     "contributor": "federico.da",
     "promotion": "Special offer (regular price PLN 116)",
-    "eur_rate": 0.22602,
-    "eur_rate_date": "2026-12-24"
+    "eur_rate": 0.22548,
+    "eur_rate_date": "2026-12-29"
   },
   {
     "airport": "SOF",
@@ -497,8 +497,8 @@
     "date": "2026-12-08",
     "contributor": "federico_turrin",
     "promotion": "Special offer (regular price PLN 195)",
-    "eur_rate": 0.22602,
-    "eur_rate_date": "2026-12-24"
+    "eur_rate": 0.22548,
+    "eur_rate_date": "2026-12-29"
   },
   {
     "airport": "BUD",
@@ -595,5 +595,107 @@
     "promotion": "20% off",
     "eur_rate": 1.0,
     "eur_rate_date": null
+  },
+  {
+    "airport": "ARN",
+    "price": 319.0,
+    "currency": "SEK",
+    "size_ml": 1000,
+    "date": "2026-04-11",
+    "contributor": "",
+    "eur_rate": 0.088984,
+    "eur_rate_date": "2026-12-29"
+  },
+  {
+    "airport": "CPH",
+    "price": 119.0,
+    "currency": "DKK",
+    "size_ml": 1000,
+    "date": "2025-11-09",
+    "contributor": "elvanayd.n",
+    "promotion": "20% off (regular price DKK 149)",
+    "eur_rate": 0.13376,
+    "eur_rate_date": "2026-12-29"
+  },
+  {
+    "airport": "FCO",
+    "price": 20.0,
+    "currency": "EUR",
+    "size_ml": 1000,
+    "date": "2026-04-29",
+    "contributor": "",
+    "eur_rate": 1.0,
+    "eur_rate_date": null
+  },
+  {
+    "airport": "BCN",
+    "price": 20.8,
+    "currency": "EUR",
+    "size_ml": 1000,
+    "date": "2026-04-20",
+    "contributor": "",
+    "eur_rate": 1.0,
+    "eur_rate_date": null
+  },
+  {
+    "airport": "CTA",
+    "price": 20.5,
+    "currency": "EUR",
+    "size_ml": 1000,
+    "date": "2026-01-27",
+    "contributor": "",
+    "eur_rate": 1.0,
+    "eur_rate_date": null
+  },
+  {
+    "airport": "SUF",
+    "price": 15.99,
+    "currency": "EUR",
+    "size_ml": 1000,
+    "date": "2026-05-18",
+    "contributor": "",
+    "eur_rate": 1.0,
+    "eur_rate_date": null
+  },
+  {
+    "airport": "AGP",
+    "price": 16.65,
+    "currency": "EUR",
+    "size_ml": 1000,
+    "date": "2026-11-20",
+    "contributor": "",
+    "eur_rate": 1.0,
+    "eur_rate_date": null
+  },
+  {
+    "airport": "KRK",
+    "price": 95.0,
+    "currency": "PLN",
+    "size_ml": 1000,
+    "date": "2026-06-21",
+    "contributor": "federico.da",
+    "promotion": "Special offer (regular price PLN 116)",
+    "eur_rate": 0.22548,
+    "eur_rate_date": "2026-12-29"
+  },
+  {
+    "airport": "FCO",
+    "price": 16.5,
+    "currency": "EUR",
+    "size_ml": 1000,
+    "date": "2026-08-23",
+    "contributor": "",
+    "eur_rate": 1.0,
+    "eur_rate_date": null
+  },
+  {
+    "airport": "GYD",
+    "price": 19.0,
+    "currency": "AZN",
+    "size_ml": 1000,
+    "date": "2025-11-09",
+    "contributor": "elvanayd.n",
+    "eur_rate": 0.55122,
+    "eur_rate_date": "2026-12-30"
   }
 ]
