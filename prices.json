@@ -16,7 +16,7 @@
     "currency": "AUD",
     "size_ml": 1000,
     "date": "2025-09-30",
-    "contributor": "denis.donadel",
+    "contributor": "buffa.creatura",
     "promotion": "2 for AUD 79",
     "eur_rate": 0.60931,
     "eur_rate_date": "2026-12-24"
@@ -193,7 +193,7 @@
     "currency": "EUR",
     "size_ml": 1000,
     "date": "2026-02-13",
-    "contributor": "",
+    "contributor": "denis.donadel",
     "eur_rate": 1.0,
     "eur_rate_date": null
   },
@@ -286,7 +286,7 @@
     "currency": "EUR",
     "size_ml": 1000,
     "date": "2026-04-07",
-    "contributor": "",
+    "contributor": "denis.donadel",
     "eur_rate": 1.0,
     "eur_rate_date": null
   },
